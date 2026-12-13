@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f0e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Movie Time">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>Movie Time — Theatre journal</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    /* Apply the saved theme before first paint to avoid a light flash. */
+    (function(){try{var p=JSON.parse(localStorage.getItem('reel-time-prefs-v2')||'{}');var t=p.theme||'auto';var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="enhance.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Movie Time home"><img class="brand-logo" src="logo.svg" alt=""><span>movie time</span></a>
+      <div class="side-label">YOUR SPACE</div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a class="nav-link active" href="#top" id="journal-link"><span class="nav-icon">▦</span> My journal <span class="nav-count" id="side-count">0</span></a>
+        <a class="nav-link" href="#watchlist" id="watchlist-link"><span class="nav-icon">＋</span> Watchlist <span class="nav-count" id="watch-count">0</span></a>
+        <a class="nav-link" href="#insights" id="insights-link"><span class="nav-icon">◔</span> Insights</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="ticket-art"><div class="ticket-icon">✦</div><p>Every screening<br>has a story.</p><span>Keep yours here.</span></div>
+        <div class="profile"><div class="avatar">🎟</div><div><strong>My cinema log</strong><small>Personal collection</small></div></div>
+      </div>
+    </aside>
+
+    <main id="top">
+      <header class="topbar"><div class="breadcrumbs">MY SPACE <span>/</span> <b>THEATRE JOURNAL</b></div><a class="mobile-brand" href="#top" aria-label="Movie Time home"><img class="brand-logo" src="logo.svg" alt=""><span>movie time</span></a><div class="topbar-right"><span class="today" id="today"></span><button class="dots" id="settings-open" type="button" aria-label="Open settings">···</button></div></header>
+      <section class="content">
+        <div id="journal-view">
+        <div class="install-tip" id="install-tip" hidden><span aria-hidden="true">📲</span><div><b>Install on your iPhone</b> — tap Safari’s Share button, then <b>Add to Home Screen</b> for a full-screen app with the Movie Time icon.</div><button type="button" id="tip-dismiss" aria-label="Dismiss tip">×</button></div>
+        <section class="hero-row" aria-label="Movie journal introduction">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL CINEMA JOURNAL</div><h1>Keep the night.<br><em>Keep the movie.</em></h1><p class="intro">Every ticket stub, every story, all in one place.</p><div class="hero-stats"><div class="metric-chip"><b id="total-stat">0</b><small>UNIQUE MOVIES</small></div><div class="metric-chip"><b id="times-stat">0</b><small>THEATRE VISITS</small></div><div class="metric-chip" title="Estimated at two hours per theatre visit"><b id="hours-stat">0h</b><small>HOURS WATCHED · 2H / VISIT</small></div><div class="metric-chip"><b id="year-stat">0</b><small>MOST MOVIES · <span id="year-label">ADD WATCH YEAR</span></small></div><div class="metric-chip"><b id="year-visits-stat">0</b><small>MOST THEATRE VISITS · <span id="year-visits-label">ADD WATCH YEAR</span></small></div></div></div>
+          <div class="hero-side"><div class="hero-seal">✦<span>LIGHTS<br>DOWN</span>✦</div><button class="primary-button" id="add-button"><span>＋</span> Add a screening</button></div>
+        </section>
+
+        <section class="analytics-layout" aria-labelledby="analytics-title">
+          <div class="analysis-column"><div class="eyebrow small-eyebrow">YOUR YEAR IN CINEMA</div><h2 id="analytics-title">Watch history</h2><p>See how your movie years stack up.</p><div class="analysis-stat"><span>Most movies</span><strong id="analysis-movies-year">No dates yet</strong></div><div class="analysis-stat"><span>Most theatre visits</span><strong id="analysis-visits-year">No dates yet</strong></div></div>
+          <div class="chart-panel"><div class="chart-heading"><div><span class="eyebrow small-eyebrow">UNIQUE MOVIES WATCHED</span><h3>Films by year</h3><p class="chart-instruction">Click a year to filter your journal.</p></div><span class="chart-key"><i></i> Movies</span></div><div class="chart-wrap"><svg id="year-chart" role="img" aria-label="Number of unique movies watched in each year. Select a year to filter the journal."></svg><div id="chart-empty" class="chart-empty">Add a watched date or year to see your movie history.</div></div></div>
+        </section>
+
+        <div class="section-heading"><div><div class="eyebrow small-eyebrow">THE COLLECTION</div><h2>Films you’ve seen</h2></div><span class="collection-total" id="collection-total">0 films</span></div>
+        <div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search movies, cinemas, formats..." aria-label="Search movies, cinemas or formats"></label><div class="filters" role="group" aria-label="Filter movies"><button class="filter active" data-filter="all">All films <span id="all-count">0</span></button><button class="filter" data-filter="favorites">♥ Favorites</button><button class="filter" data-filter="this-year">Release this year</button><button class="filter" data-filter="rated">Rated</button><button class="filter" data-filter="unrated">Unrated</button></div><select id="sort" aria-label="Sort movies"><option value="watched-new">Watched: newest</option><option value="watched-old">Watched: oldest</option><option value="release-new">Release: newest</option><option value="release-old">Release: oldest</option><option value="rating">Highest rated</option><option value="visits">Most visits</option><option value="title">Title A–Z</option></select></div>
+        <button id="year-filter-notice" class="year-filter-notice" type="button" hidden></button>
+        <div id="movie-list" class="movie-list"></div>
+        <div id="empty-state" class="empty-state"><div class="empty-reel">✦</div><h3>Your story starts here.</h3><p>Search for a movie you watched in a theatre<br>and save it to your collection.</p><button class="primary-button" id="empty-add">＋ Add your first screening</button></div>
+        </div>
+        <section class="watchlist-view" id="watchlist-view" hidden>
+          <div class="section-heading"><div><div class="eyebrow small-eyebrow">FOR ANOTHER NIGHT</div><h2>Your watchlist</h2></div><div class="heading-actions"><button class="cancel-button" id="watchlist-random" type="button" title="Pick one for me">🎲 Surprise me</button><button class="primary-button" id="watchlist-add"><span>＋</span> Find a movie</button></div></div>
+          <p class="watchlist-intro">Save films you’re looking forward to seeing on the big screen, and plan a night for each.</p>
+          <div class="movie-list watchlist-grid" id="watchlist-movies"></div>
+          <div class="empty-state watchlist-empty" id="watchlist-empty"><div class="empty-reel">✦</div><h3>Your next movie night starts here.</h3><p>Search TMDB and add a film you want to see.</p><button class="primary-button" id="watchlist-empty-add"><span>＋</span> Find a movie</button></div>
+        </section>
+        <section class="insights-view" id="insights-view" hidden>
+          <div class="section-heading"><div><div class="eyebrow small-eyebrow">PATTERNS</div><h2>Your cinema insights</h2></div></div>
+          <div id="insights-body"></div>
+        </section>
+        <footer class="credits"><div>Made for the magic of the big screen <span>✦</span></div><div class="tmdb-credit"><a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38c.svg" alt="TMDB"></a><span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span></div></footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="movie-dialog">
+    <form id="movie-form" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow small-eyebrow" id="dialog-eyebrow">ADD TO YOUR JOURNAL</div><h2 id="dialog-title">Log a screening</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Close">×</button></div>
+      <div id="search-block">
+        <label class="field full">Find a movie <span>*</span><input id="tmdb-query" type="search" placeholder="Search by movie title..." autocomplete="off"></label>
+        <p class="search-hint" id="search-hint" hidden>Select multiple results, then search another title to add more.</p>
+        <div id="tmdb-results" class="tmdb-results full" aria-live="polite"></div>
+      </div>
+      <input type="hidden" name="title" required>
+      <input type="hidden" name="tmdbId">
+      <input type="hidden" name="releaseDate">
+      <div id="selected-movie" class="selected-movie full" hidden></div>
+      <div id="screening-fields">
+        <div class="form-grid"><div class="field"><label for="watched-date">Date watched <small>(optional)</small></label><div class="date-entry"><input id="watched-date" name="date" type="date"><button type="button" class="today-button" id="today-button">Today</button></div><label class="year-only-label" for="watched-year">Watched year <small>(defaults to release year)</small></label><input class="year-only-input" id="watched-year" name="watchedYear" type="number" min="1888" max="2100" inputmode="numeric" placeholder="Change year if needed"></div><label class="field">Release year<input id="release-year-field" type="text" readonly placeholder="Selected from TMDB"></label><label class="field">Times watched in theatre<input name="timesWatched" type="number" min="1" max="99" value="1" inputmode="numeric"></label><label class="field">Cinema<input name="cinema" maxlength="70" placeholder="e.g. The Lumière"></label><label class="field">Format<select name="format"><option>Standard</option><option>IMAX</option><option>Dolby Cinema</option><option>4DX</option><option>ScreenX</option><option>Other</option></select></label><label class="field">Ticket price <small>(optional)</small><input name="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label class="field">Your rating<div class="rating-input" id="rating-input" role="radiogroup" aria-label="Your rating out of five"><button type="button" data-rating="1" aria-label="1 star">☆</button><button type="button" data-rating="2" aria-label="2 stars">☆</button><button type="button" data-rating="3" aria-label="3 stars">☆</button><button type="button" data-rating="4" aria-label="4 stars">☆</button><button type="button" data-rating="5" aria-label="5 stars">☆</button></div></label><label class="check-field"><input type="checkbox" name="favorite"> <span>♥ Mark as a favorite</span></label></div>
+        <label class="field full">A note for later <textarea name="note" rows="3" maxlength="240" placeholder="Who were you with? What stayed with you?"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="cancel-button" id="cancel-dialog">Cancel</button><button type="submit" class="primary-button" id="save-button">Save screening <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" aria-label="Movie details"><div id="detail-body"></div></dialog>
+
+  <dialog id="settings-dialog">
+    <form id="tmdb-settings-form">
+      <div class="dialog-head"><div><div class="eyebrow small-eyebrow">YOUR PREFERENCES</div><h2>Settings</h2></div><button type="button" class="close-button" id="settings-close" aria-label="Close settings">×</button></div>
+      <div class="eyebrow small-eyebrow sync-heading">APPEARANCE</div>
+      <div class="seg" id="theme-seg" role="group" aria-label="Theme"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></div>
+      <label class="field full">Currency symbol for ticket prices<input id="currency-symbol" maxlength="3" autocomplete="off" placeholder="$"></label>
+      <div class="settings-divider"></div>
+      <div class="eyebrow small-eyebrow sync-heading">BACKUP &amp; DATA</div>
+      <div class="settings-help" id="data-summary"></div>
+      <div class="tool-row"><button type="button" class="cancel-button" id="export-json">Export JSON</button><button type="button" class="cancel-button" id="export-csv">Export CSV</button><button type="button" class="cancel-button" id="import-open">Import backup</button></div>
+      <div class="settings-divider"></div>
+      <div class="eyebrow small-eyebrow sync-heading">MOVIE SEARCH</div>
+      <p class="settings-copy">Manage the TMDB credential used for movie search.</p>
+      <label class="field full">TMDB Read Access Token or API key<input id="settings-tmdb-key" type="password" autocomplete="off" placeholder="Paste your TMDB credentials"></label>
+      <div class="settings-help">Your credential is saved in this browser and used when you search for movies.</div>
+      <div class="settings-divider"></div>
+      <div class="eyebrow small-eyebrow sync-heading">GOOGLE SHEETS AUTO-SYNC</div>
+      <label class="field full">Apps Script Web App URL<input id="apps-script-url" type="url" autocomplete="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label class="field full">Sync token<input id="apps-script-token" type="password" autocomplete="off" placeholder="Same token as in Code.gs"></label>
+      <div class="settings-help">Create the script from your Google Sheet and paste in Code.gs, then run <b>setup()</b> — it creates the tabs and a SYNC_TOKEN script property and prints the token in the log. Deploy as a Web App and paste its /exec URL here with the same token. Use dedicated Movies and Watchlist tabs; each sync replaces their contents.</div>
+      <div id="sync-status" class="sync-status" role="status" aria-live="polite">Sync is not configured.</div>
+      <div class="dialog-actions"><button type="button" class="cancel-button" id="settings-cancel">Cancel</button><button type="button" class="cancel-button" id="sync-now">Sync now</button><button type="submit" class="primary-button">Save settings <span>→</span></button></div>
+    </form>
+  </dialog>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

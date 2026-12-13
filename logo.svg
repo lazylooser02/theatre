@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Movie Time</title>
+  <rect width="128" height="128" rx="34" fill="#203b32"/>
+  <rect x="28" y="22" width="72" height="84" rx="15" fill="#f4f0e8"/>
+  <path d="M28 42h72M28 86h72" stroke="#203b32" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <path d="M53 53v22l21-11z" fill="#ce715c"/>
+  <circle cx="42" cy="32" r="3" fill="#203b32"/><circle cx="86" cy="32" r="3" fill="#203b32"/>
+  <circle cx="42" cy="96" r="3" fill="#203b32"/><circle cx="86" cy="96" r="3" fill="#203b32"/>
+</svg>

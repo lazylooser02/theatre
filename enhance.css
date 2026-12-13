@@ -1,0 +1,140 @@
+/* Movie Time enhancements: dark theme, favorites, detail sheet, insights, iPhone polish. Loaded after styles.css. */
+
+/* ---------- Dark theme ---------- */
+[data-theme=dark]{color-scheme:dark;--paper:#101512;--card:#18221d;--ink:#ece8de;--muted:#9aa89e;--line:#2a372f;--green:#9cc6b0;--green-dark:#23463a;--coral:#e58a74;--sage:#223229;--shadow:0 14px 40px rgba(0,0,0,.45)}
+[data-theme=dark] .topbar{background:rgba(16,21,18,.72)}
+[data-theme=dark] .chart-gridline{stroke:#2a372f}
+[data-theme=dark] .chart-tick,[data-theme=dark] .chart-year{fill:#9aa89e}
+[data-theme=dark] .chart-axis-title{fill:#86948a}
+[data-theme=dark] .tmdb-result:hover,[data-theme=dark] .tmdb-result.is-selected{background:#1f2e26}
+[data-theme=dark] .year-filter-notice{background:#223229}
+[data-theme=dark] .watched-button{background:#223229;color:var(--green)}
+[data-theme=dark] .watched-button:hover{background:#2d4136}
+[data-theme=dark] .watched-badge{background:rgba(16,21,18,.88);color:#cfe3d7}
+[data-theme=dark] .delete-button,[data-theme=dark] .fav-button{background:rgba(16,21,18,.9);color:#d6dcd6}
+[data-theme=dark] .poster-wrap{background:#1d2a24}
+[data-theme=dark] .movie-card{box-shadow:none}
+[data-theme=dark] .empty-star{color:#4a574f}
+[data-theme=dark] .primary-button{background:#2f5a49}
+[data-theme=dark] .primary-button:hover{background:#3a6c58}
+[data-theme=dark] .toast{background:#ece8de;color:#101512}
+[data-theme=dark] .close-button{color:var(--muted)}
+[data-theme=dark] .dots{color:var(--ink)}
+[data-theme=dark] .rating-input button{background:var(--card)}
+[data-theme=dark] input[type=date]{color-scheme:dark}
+[data-theme=dark] .hero-seal{border-color:#3a4a41}
+@media(max-width:760px){
+  [data-theme=dark] .sidebar{background:rgba(16,21,18,.92);border-top-color:var(--line)}
+  [data-theme=dark] .topbar{background:rgba(16,21,18,.92)}
+  [data-theme=dark] .nav-link.active{color:var(--ink)}
+}
+
+/* ---------- Favorites + clickable cards ---------- */
+.movie-card[data-open]{cursor:pointer}
+.fav-button{position:absolute;top:8px;left:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,253,248,.95);color:#5c625c;font-size:19px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s,transform .15s}
+.fav-button.on{opacity:1;color:var(--coral)}
+.movie-card:hover .fav-button,.fav-button:focus-visible{opacity:1}
+.fav-button:active{transform:scale(.9)}
+@media(min-width:761px){.filters{flex-wrap:wrap}}
+#search-block{display:grid;gap:14px}
+#search-block[hidden]{display:none}
+.install-tip{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sage);font-size:12px;line-height:1.5}
+.install-tip>span{font-size:20px}.install-tip>div{flex:1}.install-tip button{width:32px;height:32px;border:0;background:transparent;font-size:20px;color:var(--muted)}
+.heading-actions{display:flex;gap:8px;align-items:center}
+.check-field{display:flex;align-items:center;gap:10px;grid-column:1/-1;font-size:12px;font-weight:600;min-height:44px}
+.check-field input{width:22px;height:22px;accent-color:var(--coral)}
+
+/* ---------- Detail sheet ---------- */
+#detail-dialog{width:min(560px,calc(100% - 32px))}
+.detail-top{display:grid;grid-template-columns:110px 1fr;gap:16px;margin:6px 0 16px}
+.detail-poster{aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(145deg,#446557,#203b32);display:grid;place-items:center;color:#e5a38c;font-size:26px}
+.detail-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.detail-stat{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.detail-stat b{display:block;font:600 18px 'Playfair Display',serif}
+.detail-stat small{display:block;margin-top:2px;font-size:8px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.visit-list{display:grid;gap:8px;margin-bottom:14px}
+.visit{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px;line-height:1.5}
+.visit-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.visit-top b{font-size:13px}
+.visit .meta{color:var(--muted);font-size:11px}
+.visit .stars{font-size:13px}
+.visit-note{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.visit-actions{display:flex;gap:6px;margin-top:8px}
+.visit-actions button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--sage);font-size:11px;font-weight:600;color:var(--green)}
+.visit-actions button.danger{color:#b4503f}
+.detail-actions{flex-wrap:wrap;justify-content:stretch}
+.detail-actions button{flex:1;white-space:nowrap}
+
+/* ---------- Watchlist planning ---------- */
+.plan-badge{position:absolute;left:9px;bottom:9px;padding:6px 8px;border-radius:5px;background:var(--coral);color:#fff;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.plan-badge.past{background:#7a7f78}
+.plan-row{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:10px;color:var(--muted);font-weight:600}
+.plan-row input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:6px 8px;font-size:12px}
+.watch-actions{display:flex;gap:6px}
+.watch-actions .watched-button{flex:1}
+.watch-actions .watched-button.icon{flex:0 0 42px;padding:0}
+
+/* ---------- Settings extras ---------- */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sage);border-radius:10px;padding:3px}
+.seg button{min-height:40px;border:0;border-radius:8px;background:transparent;font-size:12px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--green-dark);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+[data-theme=dark] .seg button.on{color:var(--green)}
+.tool-row{display:flex;flex-wrap:wrap;gap:8px}
+.tool-row .cancel-button{flex:1;white-space:nowrap}
+
+/* ---------- Insights ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kpi b{display:block;font:600 24px 'Playfair Display',serif}
+.kpi small{display:block;margin-top:4px;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.insight-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}
+.insight-card.wide{grid-column:1/-1}
+.insight-card h3{font:500 18px 'Playfair Display',serif;margin:0 0 12px}
+.insight-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.insight-head h3{margin:0}
+.insight-head select{min-height:40px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:0 10px;font-size:12px}
+.bar-row{display:grid;grid-template-columns:96px 1fr 28px;gap:10px;align-items:center;margin:9px 0;font-size:11px}
+.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.bar-track{height:9px;border-radius:9px;background:var(--sage);overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--green),var(--coral))}
+.bar-row b{text-align:right;color:var(--green)}
+.month-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:150px;align-items:end}
+.month-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.month-col i{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:linear-gradient(var(--coral),var(--green));min-height:3px}
+.month-col b{font-size:10px;color:var(--green);min-height:12px}
+.month-col span{font-size:9px;color:var(--muted)}
+.rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.rank-row:last-child{border:0}
+.rank-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rank-row .stars{font-size:12px}
+.rank-row small{color:var(--muted);font-size:10px}
+.muted-note{margin:0;font-size:12px;color:var(--muted)}
+
+/* ---------- iPhone polish ---------- */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+input[type=date],input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:44px}
+button,.filter,.nav-link{touch-action:manipulation}
+@keyframes sheet-up{from{transform:translateY(36px);opacity:.6}to{transform:none;opacity:1}}
+@media(max-width:760px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .insight-grid{grid-template-columns:1fr}
+  .fav-button{opacity:1;width:32px;height:32px;font-size:17px;top:5px;left:5px}
+  .heading-actions .cancel-button{min-height:42px}
+  /* inputs at 16px so iOS Safari doesn't zoom on focus */
+  .field input,.field select,.field textarea,.search input,.toolbar select,.plan-row input,.insight-head select{font-size:16px}
+  .rating-input button{width:44px;height:44px}
+  .today-button,.cancel-button{min-height:44px}
+  /* dialogs become bottom sheets */
+  dialog{margin:auto 0 0;width:100%;max-width:640px;max-height:92dvh;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + var(--safe-bottom));animation:sheet-up .22s ease;left:0;right:0}
+  dialog:before{content:'';display:block;width:42px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 12px}
+  .dialog-actions{bottom:calc(-1 * (18px + var(--safe-bottom)));padding-bottom:calc(10px + var(--safe-bottom))}
+  #detail-dialog{width:100%}
+  .detail-actions{position:static}
+  .install-tip{margin-top:-4px}
+}
+@media(max-width:390px){.detail-top{grid-template-columns:92px 1fr}.bar-row{grid-template-columns:78px 1fr 26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(display-mode:standalone){body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}}
