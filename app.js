@@ -151,7 +151,7 @@
       setSyncStatus('Sending merged history to Google Sheets…', 'pending');
       await fetch(settings.url, {
         method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ token: settings.token, movies, watchlist, syncedAt: new Date().toISOString() })
+        body: JSON.stringify({ token: settings.token, movies, watchlist, deletedMovieIds: syncDeletions.movies, deletedWatchlistIds: syncDeletions.watchlist, syncedAt: new Date().toISOString() })
       });
       setSyncStatus('Verifying the rows written to Google Sheets…', 'pending');
       const verified = await readSheetSnapshot(settings);
