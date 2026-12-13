@@ -3,6 +3,7 @@
   const WATCHLIST_KEY = 'reel-time-watchlist-v1';
   const SYNC_URL_KEY = 'reel-time-apps-script-url-v1';
   const SYNC_TOKEN_KEY = 'reel-time-apps-script-token-v1';
+  const SYNC_DELETIONS_KEY = 'reel-time-sync-deletions-v1';
   const PREFS_KEY = 'reel-time-prefs-v2';
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const $ = (selector) => document.querySelector(selector);
@@ -25,6 +26,23 @@
   let insightsYear = '';
   let currentView = 'journal';
   let prefs = loadPrefs();
+  let syncDeletions = loadSyncDeletions();
+
+  function loadSyncDeletions() {
+    try {
+      const value = JSON.parse(localStorage.getItem(SYNC_DELETIONS_KEY) || '{}');
+      return { movies: Array.isArray(value.movies) ? value.movies : [], watchlist: Array.isArray(value.watchlist) ? value.watchlist : [] };
+    } catch { return { movies: [], watchlist: [] }; }
+  }
+  function saveSyncDeletions() { localStorage.setItem(SYNC_DELETIONS_KEY, JSON.stringify(syncDeletions)); }
+  function rememberSyncDeletion(type, key) {
+    const list = syncDeletions[type];
+    if (!list.includes(String(key))) { list.push(String(key)); saveSyncDeletions(); }
+  }
+  function forgetSyncDeletion(type, key) {
+    syncDeletions[type] = syncDeletions[type].filter((item) => item !== String(key));
+    saveSyncDeletions();
+  }
 
   function loadMovies() {
     try {
@@ -84,6 +102,35 @@
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => syncHistory(false), 700);
   }
+  function readSheetSnapshot(settings) {
+    return new Promise((resolve, reject) => {
+      const callback = `movieTimeSync_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      const script = document.createElement('script');
+      let settled = false;
+      const finish = (error, snapshot) => {
+        if (settled) return;
+        settled = true; clearTimeout(timeout); script.remove(); delete window[callback];
+        if (error) reject(error); else resolve(snapshot);
+      };
+      const timeout = setTimeout(() => finish(new Error('Could not read the sheet. Update and redeploy Code.gs, then check the Web App URL and sync token.')), 15000);
+      window[callback] = (snapshot) => {
+        if (!snapshot || !snapshot.ok) return finish(new Error(snapshot?.error || 'The sheet could not be read.'));
+        finish(null, snapshot);
+      };
+      script.onerror = () => finish(new Error('Could not reach the Sheets receiver. Check the deployed Web App URL and access setting.'));
+      const url = new URL(settings.url);
+      url.searchParams.set('action', 'snapshot');
+      url.searchParams.set('token', settings.token);
+      url.searchParams.set('callback', callback);
+      script.src = url.toString();
+      document.head.appendChild(script);
+    });
+  }
+  function mergeByKey(sheetItems, localItems, keyFor) {
+    const merged = new Map();
+    [...sheetItems, ...localItems].forEach((item) => merged.set(keyFor(item), item));
+    return [...merged.values()];
+  }
   async function syncHistory(manual = true) {
     const settings = getSyncSettings();
     if (!settings.url || !settings.token) {
@@ -91,17 +138,35 @@
       if (manual) showToast('Add the Apps Script URL and token in Settings first.');
       return;
     }
-    setSyncStatus('Sending movies and watchlist to Google Sheets…', 'pending');
+    setSyncStatus('Reading your existing sheet data…', 'pending');
     try {
+      const snapshot = await readSheetSnapshot(settings);
+      const sheetMovies = (snapshot.movies || []).filter((movie) => !syncDeletions.movies.includes(String(movie.id)));
+      const sheetWatchlist = (snapshot.watchlist || []).filter((movie) => !syncDeletions.watchlist.includes(String(movie.tmdbId || movie.id)));
+      movies = mergeByKey(sheetMovies, movies, (movie) => String(movie.id || `${movie.tmdbId}-${movie.date}-${movie.watchedYear}`)).map(normalizeMovie);
+      watchlist = mergeByKey(sheetWatchlist, watchlist, (movie) => String(movie.tmdbId || movie.id)).map(normalizeWatch);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+      render();
+      setSyncStatus('Sending merged history to Google Sheets…', 'pending');
       await fetch(settings.url, {
         method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ token: settings.token, movies, watchlist, syncedAt: new Date().toISOString() })
       });
-      setSyncStatus('Sync request sent. Check the Movies and Watchlist tabs in your sheet.', 'success');
-      if (manual) showToast('Sync request sent to Google Sheets.');
-    } catch {
-      setSyncStatus('Could not send sync request. Check the URL and your connection.', 'error');
-      if (manual) showToast('Could not send the sync request.');
+      setSyncStatus('Verifying the rows written to Google Sheets…', 'pending');
+      const verified = await readSheetSnapshot(settings);
+      const verifiedMovieIds = new Set((verified.movies || []).map((movie) => String(movie.id)));
+      const verifiedWatchIds = new Set((verified.watchlist || []).map((movie) => String(movie.tmdbId || movie.id)));
+      if (verifiedMovieIds.size !== movies.length || movies.some((movie) => !verifiedMovieIds.has(String(movie.id))) ||
+          verifiedWatchIds.size !== watchlist.length || watchlist.some((movie) => !verifiedWatchIds.has(String(movie.tmdbId || movie.id)))) {
+        throw new Error('Google Sheets did not confirm all rows. Check Apps Script → Executions for the write error.');
+      }
+      syncDeletions = { movies: [], watchlist: [] }; saveSyncDeletions();
+      setSyncStatus(`Sync sent: ${movies.length} screenings and ${watchlist.length} watchlist films.`, 'success');
+      if (manual) showToast('Sheet history loaded and verified.');
+    } catch (error) {
+      setSyncStatus(error.message || 'Could not sync. Check the Web App URL and token.', 'error');
+      if (manual) showToast(error.message || 'Could not sync with Google Sheets.');
     }
   }
   function render() {
@@ -429,6 +494,7 @@
       selectedTMDBMovies.forEach((movie) => {
         const tmdbId = String(movie.id);
         if (watchlist.some((saved) => String(saved.tmdbId) === tmdbId)) return;
+        forgetSyncDeletion('watchlist', tmdbId);
         watchlist.push({ id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`, tmdbId, title: movie.title, releaseDate: movie.release_date || '', posterPath: movie.poster_path || '' });
         added += 1;
       });
@@ -445,7 +511,10 @@
     if (old) movies = movies.map((record) => (record.id === old.id ? movie : record));
     else { movie.favorite = movie.favorite || movies.some((record) => movieKey(record) === key && record.favorite); movies.push(movie); }
     if (old || movie.favorite) movies.forEach((record) => { if (movieKey(record) === key) record.favorite = movie.favorite; });
-    if (!old) watchlist = watchlist.filter((planned) => String(planned.tmdbId) !== tmdbId);
+    if (!old) {
+      if (watchlist.some((planned) => String(planned.tmdbId) === tmdbId)) rememberSyncDeletion('watchlist', tmdbId);
+      watchlist = watchlist.filter((planned) => String(planned.tmdbId) !== tmdbId);
+    }
     saveMovies(); saveWatchlist(); render(); dialog.close(); showToast(old ? 'Screening updated.' : 'Screening added to your journal.');
   });
   list.addEventListener('click', (event) => {
@@ -480,7 +549,11 @@
   ['journal', 'watchlist', 'insights'].forEach((name) => $(`#${name}-link`).addEventListener('click', (event) => { event.preventDefault(); showView(name); }));
   $('#watchlist-movies').addEventListener('click', (event) => {
     const remove = event.target.closest('[data-watch-delete]');
-    if (remove) { watchlist = watchlist.filter((movie) => movie.id !== remove.dataset.watchDelete); saveWatchlist(); render(); showToast('Removed from watchlist.'); return; }
+    if (remove) {
+      const removed = watchlist.find((movie) => movie.id === remove.dataset.watchDelete);
+      if (removed) rememberSyncDeletion('watchlist', removed.tmdbId || removed.id);
+      watchlist = watchlist.filter((movie) => movie.id !== remove.dataset.watchDelete); saveWatchlist(); render(); showToast('Removed from watchlist.'); return;
+    }
     const mark = event.target.closest('[data-mark-watched]');
     if (mark) {
       const movie = watchlist.find((item) => item.id === mark.dataset.markWatched); if (!movie) return;
@@ -545,6 +618,7 @@
   function removeMovie(key) {
     const target = movies.find((m) => movieKey(m) === key); if (!target) return;
     if (!confirm(`Remove “${target.title}” and all its viewings from your journal?`)) return;
+    movies.filter((movie) => movieKey(movie) === key).forEach((movie) => rememberSyncDeletion('movies', movie.id));
     movies = movies.filter((m) => movieKey(m) !== key); saveMovies(); render();
     if ($('#detail-dialog').open) $('#detail-dialog').close();
     showToast('Movie removed from your journal.');
@@ -576,7 +650,7 @@
     const edit = event.target.closest('[data-edit-rec]');
     if (edit) { const record = movies.find((m) => m.id === edit.dataset.editRec); if (record) { sheet.close(); openDialog('edit', record); returnKey = key; } return; }
     const del = event.target.closest('[data-del-rec]');
-    if (del) { if (!confirm('Delete this viewing?')) return; movies = movies.filter((m) => m.id !== del.dataset.delRec); saveMovies(); render(); openDetail(key); showToast('Viewing deleted.'); return; }
+    if (del) { if (!confirm('Delete this viewing?')) return; rememberSyncDeletion('movies', del.dataset.delRec); movies = movies.filter((m) => m.id !== del.dataset.delRec); saveMovies(); render(); openDetail(key); showToast('Viewing deleted.'); return; }
     if (event.target.closest('[data-detail-fav]')) { toggleFavorite(key); return; }
     if (event.target.closest('[data-detail-remove]')) { removeMovie(key); return; }
     if (event.target.closest('[data-detail-add]')) {
